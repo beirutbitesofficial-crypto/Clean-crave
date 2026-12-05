@@ -56,6 +56,17 @@ export const menu: Category[] = [
     script: "start strong",
     items: [
       {
+        id: "scrambled-eggs-mozzarella",
+        ar: { name: "بيض مخفوق مع الموزاريلا", desc: "بيض كامل، جبنة موزاريلا، وخضار مشكّلة، مع ملح وفلفل أسود وبابريكا." },
+        name: "Scrambled Eggs with Mozzarella",
+        desc: "Whole eggs, mozzarella, and mixed vegetables, with salt, black pepper, and paprika.",
+        price: 7,
+        kcal: 285,
+        p: 23,
+        c: 8,
+        f: 18,
+      },
+      {
         id: "protein-oats-berries",
         ar: { name: "شوفان البروتين والتوت", desc: "شوفان، مسحوق بروتين بالفانيليا، بذور اليقطين، فراولة، جوز هند مبشور، خلاصة الفانيليا، ومُحلٍّ خالٍ من السعرات." },
         name: "Protein Oats & Berries",
