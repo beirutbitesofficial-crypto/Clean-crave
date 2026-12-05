@@ -3,7 +3,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { get, list, put } from "@vercel/blob";
 import type { Content, PromoCode } from "./content";
-import { type Category, type Item, menu as defaultMenu } from "./menu";
+import { type Category, type Item, MENU_VERSION, menu as defaultMenu } from "./menu";
 import { type Contact, defaultContact } from "./site";
 
 /**
@@ -43,8 +43,12 @@ export async function getContent(): Promise<Content> {
   try {
     const raw = await readRaw();
     if (!raw) return defaults();
-    const clean = sanitize(JSON.parse(raw));
-    return clean.ok ? clean.content : defaults();
+    const parsed = JSON.parse(raw);
+    const clean = sanitize(parsed);
+    if (!clean.ok) return defaults();
+    // A newer menu shipped in lib/menu.ts replaces the saved one; partners and contact details stay.
+    if ((Number(parsed?.menuVersion) || 1) < MENU_VERSION) clean.content.menu = defaultMenu;
+    return clean.content;
   } catch {
     return defaults();
   }
@@ -64,7 +68,7 @@ async function putBlob(pathname: string, body: string) {
 }
 
 export async function saveContent(content: Content) {
-  const body = JSON.stringify(content, null, 2);
+  const body = JSON.stringify({ ...content, menuVersion: MENU_VERSION }, null, 2);
   if (hasBlob()) return putBlob(PATHNAME, body);
   await fs.mkdir(path.dirname(LOCAL), { recursive: true });
   await fs.writeFile(LOCAL, body, "utf8");
