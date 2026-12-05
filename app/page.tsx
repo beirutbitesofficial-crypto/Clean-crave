@@ -1,4 +1,4 @@
-import { CartDrawer, OrderDock } from "@/components/Cart";
+import { CartDrawer, OrderDock, SidePicker } from "@/components/Cart";
 import Chrome from "@/components/Chrome";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
@@ -28,6 +28,7 @@ export default function Home() {
       <Footer />
       <OrderDock />
       <CartDrawer />
+      <SidePicker />
     </>
   );
 }

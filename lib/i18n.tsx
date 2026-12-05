@@ -91,6 +91,13 @@ const en = {
     less: (name: string) => `One less ${name}`,
     more: (name: string) => `One more ${name}`,
     inOrder: (n: number) => `${n} in your order`,
+    best: "Best sellers",
+    bestScript: "the ones everyone orders",
+    bestTag: "Best seller",
+    pickSide: "Choose your side",
+    pickSideHint: "Same price, same goals — your pick.",
+    sides: { potato: "Potato", rice: "Rice" },
+    withSide: (s: string) => `with ${s}`,
   },
 
   cart: {
@@ -232,6 +239,13 @@ const ar: Dict = {
     less: (name: string) => `إنقاص ${name}`,
     more: (name: string) => `زيادة ${name}`,
     inOrder: (n: number) => `${n} في طلبك`,
+    best: "الأكثر طلباً",
+    bestScript: "الوجبات التي يطلبها الجميع",
+    bestTag: "الأكثر طلباً",
+    pickSide: "اختر الطبق الجانبي",
+    pickSideHint: "نفس السعر — والاختيار لك.",
+    sides: { potato: "بطاطا", rice: "أرز" },
+    withSide: (s: string) => `مع ${s}`,
   },
 
   cart: {

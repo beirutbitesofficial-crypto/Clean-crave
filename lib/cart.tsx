@@ -4,10 +4,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { checkCode, recordOrder } from "@/app/actions";
 import { useLang } from "./i18n";
 import { useContent } from "./content";
-import { type Item, money } from "./menu";
+import { type Item, money, SIDES, type Side } from "./menu";
 
-export type Line = { id: string; qty: number };
-export type FullLine = Line & { item: Item };
+/** `side` is set on meals where the customer picked rice or potato; each pick is its own line. */
+export type Line = { id: string; qty: number; side?: Side };
+export type FullLine = Line & { item: Item; key: string };
+/** One line per meal and side: "chicken-tawouk-potatoes" or "chicken-tawouk-potatoes:rice". */
+export const lineKey = (l: { id: string; side?: Side }) => (l.side ? `${l.id}:${l.side}` : l.id);
 export type Totals = { price: number; kcal: number; p: number; c: number; f: number };
 /** The partner (e.g. a gym) whose link or QR code brought this visitor. Never shown to them. */
 export type Ref = { code: string; at: number };
@@ -18,9 +21,15 @@ type Cart = {
   totals: Totals;
   open: boolean;
   setOpen: (v: boolean) => void;
-  add: (id: string) => void;
-  setQty: (id: string, qty: number) => void;
+  /** Adds one. A meal that needs a side opens the rice-or-potato picker instead, unless the side is given. */
+  add: (id: string, side?: Side) => void;
+  /** By line key (see lineKey). */
+  setQty: (key: string, qty: number) => void;
+  /** All of a meal in the order, whatever its side. */
   qtyOf: (id: string) => number;
+  /** The meal waiting for its side to be picked. */
+  picking: Item | null;
+  setPicking: (item: Item | null) => void;
   clear: () => void;
   name: string;
   setName: (t: string) => void;
@@ -50,6 +59,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [ref, setRef] = useState<Ref | null>(null);
   const [orderNo, setOrderNo] = useState("");
   const [restored, setRestored] = useState(false);
+  const [picking, setPicking] = useState<Item | null>(null);
   const { t } = useLang();
   const { findItem, whatsappLink } = useContent();
 
@@ -58,7 +68,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE) || "null") as { lines?: Line[]; name?: string; notes?: string; ref?: Ref | null } | null;
       if (saved) {
-        setRaw((saved.lines ?? []).filter((l) => findItem(l.id) && l.qty > 0));
+        setRaw(
+          (saved.lines ?? []).flatMap((l) => {
+            const item = findItem(l.id);
+            if (!item || !(l.qty > 0)) return [];
+            const side = item.side ? (SIDES.includes(l.side as Side) ? l.side : SIDES[0]) : undefined;
+            return [{ id: l.id, qty: l.qty, ...(side && { side }) }];
+          })
+        );
         setName(saved.name ?? "");
         setNotes(saved.notes ?? "");
         if (saved.ref?.code && Date.now() - saved.ref.at < REF_DAYS * 864e5) setRef(saved.ref);
@@ -86,20 +103,25 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, [raw, name, notes, ref, restored]);
 
-  const add = useCallback((id: string) => {
-    if (!findItem(id)) return;
-    setRaw((ls) => (ls.some((l) => l.id === id) ? ls.map((l) => (l.id === id ? { ...l, qty: l.qty + 1 } : l)) : [...ls, { id, qty: 1 }]));
+  const add = useCallback((id: string, side?: Side) => {
+    const item = findItem(id);
+    if (!item) return;
+    if (item.side && !side) return setPicking(item);
+    const line: Line = item.side ? { id, qty: 1, side } : { id, qty: 1 };
+    const key = lineKey(line);
+    setRaw((ls) => (ls.some((l) => lineKey(l) === key) ? ls.map((l) => (lineKey(l) === key ? { ...l, qty: Math.min(l.qty + 1, 99) } : l)) : [...ls, line]));
+    setPicking(null);
     setPulse((p) => p + 1);
   }, [findItem]);
 
-  const setQty = useCallback((id: string, qty: number) => {
-    setRaw((ls) => (qty <= 0 ? ls.filter((l) => l.id !== id) : ls.map((l) => (l.id === id ? { ...l, qty: Math.min(qty, 99) } : l))));
+  const setQty = useCallback((key: string, qty: number) => {
+    setRaw((ls) => (qty <= 0 ? ls.filter((l) => lineKey(l) !== key) : ls.map((l) => (lineKey(l) === key ? { ...l, qty: Math.min(qty, 99) } : l))));
   }, []);
 
   const value = useMemo<Cart>(() => {
     const lines = raw.flatMap((l) => {
       const item = findItem(l.id);
-      return item ? [{ ...l, item }] : [];
+      return item ? [{ ...l, item, key: lineKey(l) }] : [];
     });
     const totals = lines.reduce<Totals>(
       (t, { item, qty }) => ({
@@ -116,7 +138,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const message = [
       t.wa.intro,
       "",
-      ...lines.map(({ item, qty }) => `• ${qty} × ${item.name} — ${money(item.price * qty)}`),
+      ...lines.map(({ item, qty, side }) => `• ${qty} × ${item.name}${side ? ` (${side === "rice" ? "Rice" : "Potato"})` : ""} — ${money(item.price * qty)}`),
       "",
       `${t.wa.total}: ${money(totals.price)}`,
       `${t.wa.macros}: ${totals.kcal} kcal · P ${totals.p} g · C ${totals.c} g · F ${totals.f} g`,
@@ -132,7 +154,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setOpen,
       add,
       setQty,
-      qtyOf: (id) => raw.find((l) => l.id === id)?.qty ?? 0,
+      qtyOf: (id) => raw.reduce((n, l) => (l.id === id ? n + l.qty : n), 0),
+      picking,
+      setPicking,
       clear: () => (setRaw([]), setNotes("")),
       name,
       setName,
@@ -145,7 +169,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         setOrderNo(newOrderNo());
       },
     };
-  }, [raw, open, add, setQty, name, notes, pulse, t, findItem, whatsappLink, ref, orderNo]);
+  }, [raw, open, add, setQty, name, notes, pulse, t, findItem, whatsappLink, ref, orderNo, picking]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

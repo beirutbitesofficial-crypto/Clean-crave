@@ -4,6 +4,7 @@
  *
  * Edit freely: change a price or a macro, add a meal, or add `soldOut: true` to switch off its + button.
  * Every meal and category also carries its Arabic text in `ar` — keep the two in step when you edit.
+ * `best: true` puts a meal in the Best sellers row; `side: true` lets the customer pick rice or potato.
  * To show a photo inside a meal's ring, put `public/menu/<name>.webp` in place and add `img: "<name>"`.
  */
 
@@ -24,7 +25,15 @@ export type Item = {
   /** /menu/<img>.webp — optional photo shown inside the macro ring. */
   img?: string;
   soldOut?: boolean;
+  /** Shown again in the "Best sellers" row at the top of the menu. */
+  best?: boolean;
+  /** The customer picks rice or potato when adding it. */
+  side?: boolean;
 };
+
+/** The two sides a customer can pick on a meal marked `side`. */
+export const SIDES = ["potato", "rice"] as const;
+export type Side = (typeof SIDES)[number];
 
 export type Category = {
   id: string;
@@ -37,7 +46,7 @@ export type Category = {
 };
 
 /** Raise this when the menu below is replaced, so the live site switches to it (partners and contact details are kept). */
-export const MENU_VERSION = 2;
+export const MENU_VERSION = 3;
 
 export const menu: Category[] = [
   {
@@ -78,6 +87,7 @@ export const menu: Category[] = [
         p: 51,
         c: 42,
         f: 11,
+        best: true,
       },
       {
         id: "eggs-halloumi-vegetables",
@@ -119,6 +129,8 @@ export const menu: Category[] = [
         p: 66,
         c: 33,
         f: 16,
+        best: true,
+        side: true,
       },
       {
         id: "chicken-potato-bowl",
@@ -130,6 +142,7 @@ export const menu: Category[] = [
         p: 52,
         c: 37,
         f: 18,
+        side: true,
       },
       {
         id: "lebanese-chicken-rice",
@@ -141,6 +154,7 @@ export const menu: Category[] = [
         p: 53,
         c: 47,
         f: 12,
+        side: true,
       },
       {
         id: "chicken-pesto-pasta",
@@ -163,6 +177,7 @@ export const menu: Category[] = [
         p: 27,
         c: 37,
         f: 9,
+        best: true,
       },
       {
         id: "tuna-rice-salad",
@@ -174,6 +189,7 @@ export const menu: Category[] = [
         p: 38,
         c: 40,
         f: 7,
+        side: true,
       },
       {
         id: "chicken-tomato-pasta",
@@ -196,6 +212,7 @@ export const menu: Category[] = [
         p: 50,
         c: 45,
         f: 14,
+        side: true,
       },
       {
         id: "chicken-buffalo-wrap",
@@ -237,6 +254,7 @@ export const menu: Category[] = [
         p: 66,
         c: 31,
         f: 12,
+        best: true,
       },
       {
         id: "chicken-caesar-salad",

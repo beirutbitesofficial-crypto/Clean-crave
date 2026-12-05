@@ -197,6 +197,8 @@ export function sanitize(input: unknown): { ok: true; content: Content } | { ok:
       };
       if (typeof i.img === "string" && /^[a-z0-9-]{1,60}$/.test(i.img)) item.img = i.img;
       if (i.soldOut) item.soldOut = true;
+      if (i.best) item.best = true;
+      if (i.side) item.side = true;
       items.push(item);
     }
     menu.push({

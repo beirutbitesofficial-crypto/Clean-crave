@@ -57,7 +57,7 @@ export default function Nav() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={t.footer.instagram}
-              className="ms-1 grid h-11 w-11 place-items-center rounded-full text-ivory/80 transition-colors hover:text-gold"
+              className="ms-1 hidden h-11 w-11 place-items-center rounded-full text-ivory/80 transition-colors hover:text-gold sm:grid"
             >
               <InstagramIcon className="h-[19px] w-[19px]" />
             </a>

@@ -18,9 +18,14 @@ const MACROS = [
 ] as const;
 
 function AddControl({ item }: { item: Item }) {
-  const { qtyOf, add, setQty } = useCart();
+  const { qtyOf, add, setQty, lines } = useCart();
   const { t, name } = useLang();
   const qty = qtyOf(item.id);
+  // A meal with a rice-or-potato pick: + asks for the side; − takes off the one added last.
+  const less = () => {
+    const last = [...lines].reverse().find((l) => l.id === item.id);
+    if (last) setQty(last.key, last.qty - 1);
+  };
 
   if (item.soldOut) {
     return <span className="inline-flex min-h-11 items-center rounded-full border border-ivory/15 px-4 font-cond text-xs font-semibold uppercase tracking-[0.2em] text-ivory/55 rtl:text-sm">{t.menu.soldOut}</span>;
@@ -39,20 +44,20 @@ function AddControl({ item }: { item: Item }) {
   }
   return (
     <div className="flex h-12 shrink-0 items-center rounded-full bg-ink shadow-[inset_0_0_0_1px_rgba(221,182,94,0.6)]">
-      <button type="button" onClick={() => setQty(item.id, qty - 1)} aria-label={t.menu.less(name(item))} className="grid h-12 w-11 place-items-center rounded-full text-gold">
+      <button type="button" onClick={less} aria-label={t.menu.less(name(item))} className="grid h-12 w-11 place-items-center rounded-full text-gold">
         <Minus className="h-3.5 w-3.5" />
       </button>
       <span key={qty} className="pop w-5 text-center font-cond text-lg font-bold tabular-nums" aria-live="polite" aria-label={t.menu.inOrder(qty)}>
         {qty}
       </span>
-      <button type="button" onClick={() => setQty(item.id, qty + 1)} aria-label={t.menu.more(name(item))} className="grid h-12 w-11 place-items-center rounded-full text-gold">
+      <button type="button" onClick={() => add(item.id)} aria-label={t.menu.more(name(item))} className="grid h-12 w-11 place-items-center rounded-full text-gold">
         <Plus className="h-3.5 w-3.5" />
       </button>
     </div>
   );
 }
 
-function MealCard({ item }: { item: Item }) {
+function MealCard({ item, tag = true }: { item: Item; tag?: boolean }) {
   const inOrder = useCart().qtyOf(item.id) > 0;
   const { t, name, desc } = useLang();
 
@@ -85,6 +90,16 @@ function MealCard({ item }: { item: Item }) {
             <p className="shrink-0 font-display text-[23px] leading-none text-gold sm:text-[26px]">{money(item.price)}</p>
           </div>
           <p className="mt-1.5 font-cond text-[15.5px] font-medium leading-[1.32] text-ivory/65 sm:text-base rtl:mt-1 rtl:leading-[1.6]">{desc(item)}</p>
+          {((tag && item.best) || item.side) && (
+            <p className="mt-2 flex flex-wrap gap-1.5">
+              {tag && item.best && <span className="gold-fill rounded-full px-2.5 py-1 font-cond text-[11px] font-bold uppercase tracking-[0.16em] text-ink rtl:text-[13px] rtl:tracking-normal">★ {t.menu.bestTag}</span>}
+              {item.side && (
+                <span className="rounded-full border border-ivory/20 px-2.5 py-1 font-cond text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory/75 rtl:text-[13px] rtl:tracking-normal">
+                  {t.menu.sides.potato} / {t.menu.sides.rice}
+                </span>
+              )}
+            </p>
+          )}
           {item.img && (
             <p className="mt-1.5 font-cond text-sm font-semibold uppercase tracking-[0.2em] text-gold">
               {item.kcal} {t.kcal}
@@ -167,6 +182,7 @@ export default function Menu() {
     return menu.map((cat, index) => ({ cat, index, items: cat.items.filter(test) })).filter((x) => x.items.length);
   }, [goal]);
   const total = shown.reduce((n, x) => n + x.items.length, 0);
+  const best = useMemo(() => menu.flatMap((c) => c.items).filter((i) => i.best), [menu]);
 
   // Highlight the category in view.
   useEffect(() => {
@@ -325,6 +341,27 @@ export default function Menu() {
         <LangToggle />
         </div>
       </div>
+
+      {best.length > 0 && (
+        <section id="best-sellers" className="mx-auto max-w-[1400px] pt-14 md:pt-20" aria-labelledby="best-title">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h3 id="best-title" className="font-display text-[13vw] uppercase leading-[0.95] sm:text-[84px] xl:text-[72px] rtl:text-[12vw] rtl:leading-[1.4] rtl:sm:text-[72px]">
+                <span className="gold-text">★ {t.menu.best}</span>
+              </h3>
+              <p className="mt-1 font-serif text-2xl italic text-ivory/75 md:text-[28px]">{t.menu.bestScript}</p>
+            </div>
+          </div>
+          {/* A swipeable row on phones, a grid on wider screens. */}
+          <div className="no-scrollbar -mx-5 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 xl:grid-cols-4">
+            {best.map((it) => (
+              <div key={it.id} className="w-[86%] shrink-0 snap-center md:w-auto">
+                <MealCard item={it} tag={false} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="mx-auto max-w-[1400px]">
         {shown.map(({ cat, items, index }) => (

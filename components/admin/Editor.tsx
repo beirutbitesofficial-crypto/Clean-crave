@@ -108,6 +108,14 @@ function MealEditor({
         <input type="checkbox" className="h-5 w-5 accent-[#ddb65e]" checked={Boolean(item.soldOut)} onChange={(e) => set({ soldOut: e.target.checked || undefined })} />
         <span className="text-[15px] text-ivory/90">Sold out — stays on the menu, can’t be ordered</span>
       </label>
+      <label className="flex min-h-12 items-center gap-3 rounded-xl border border-ivory/15 px-3.5">
+        <input type="checkbox" className="h-5 w-5 accent-[#ddb65e]" checked={Boolean(item.best)} onChange={(e) => set({ best: e.target.checked || undefined })} />
+        <span className="text-[15px] text-ivory/90">Best seller — also shown at the top of the menu</span>
+      </label>
+      <label className="flex min-h-12 items-center gap-3 rounded-xl border border-ivory/15 px-3.5">
+        <input type="checkbox" className="h-5 w-5 accent-[#ddb65e]" checked={Boolean(item.side)} onChange={(e) => set({ side: e.target.checked || undefined })} />
+        <span className="text-[15px] text-ivory/90">Customer picks rice or potato</span>
+      </label>
       {cats.length > 1 && (
         <Field label="Category">
           <select className={field} value={catId} onChange={(e) => onMoveTo(e.target.value)}>
@@ -288,6 +296,7 @@ export default function Editor({ initial, canSave }: { initial: Content; canSave
                               {item.kcal} kcal · P {item.p} · C {item.c} · F {item.f}
                             </span>
                           </span>
+                          {item.best && <span className="rounded-full border border-gold/40 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gold">Best</span>}
                           {item.soldOut && <span className="rounded-full border border-[#ff9d8a]/40 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#ff9d8a]">Sold out</span>}
                           <span className="font-cond text-lg font-semibold text-gold">{money(item.price)}</span>
                           <span aria-hidden="true" className={`text-ivory/50 transition-transform ${open ? "rotate-180" : ""}`}>

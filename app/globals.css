@@ -42,6 +42,8 @@ body {
 }
 
 @supports (overflow: clip) {
+  /* On the root too: otherwise a phone browser widens the page to fit the oversized hero logo while it animates in. */
+  html,
   body {
     overflow-x: clip;
   }
@@ -258,6 +260,16 @@ html[lang="ar"] .gold-text:not(:lang(en)) {
   100% { transform: scale(1); }
 }
 
+/* Bottom sheet rising into place (the rice-or-potato picker). */
+.sheet-in {
+  animation: sheet-in 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes sheet-in {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
 /* ── Meal cards ───────────────────────────────────────────────────────── */
 
 .meal {
@@ -344,7 +356,8 @@ html[lang="ar"] .gold-text:not(:lang(en)) {
   }
   .grain,
   .scroll-tick,
-  .pop {
+  .pop,
+  .sheet-in {
     animation: none;
   }
   .meal .meal-ring {

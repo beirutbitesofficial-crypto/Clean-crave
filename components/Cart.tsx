@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
-import { money } from "@/lib/menu";
+import { money, SIDES } from "@/lib/menu";
 import { useContent } from "@/lib/content";
 
 import { Close, Minus, Plus, WhatsAppIcon } from "./Icons";
@@ -123,20 +123,21 @@ export function CartDrawer() {
           ) : (
             <>
               <ul>
-                {lines.map(({ item, qty }) => (
-                  <li key={item.id} className="flex items-center gap-3 border-b border-dashed border-ivory/10 py-4">
+                {lines.map(({ item, qty, side, key }) => (
+                  <li key={key} className="flex items-center gap-3 border-b border-dashed border-ivory/10 py-4">
                     <div className="min-w-0 flex-1">
                       <p className="font-sans text-base font-bold leading-tight rtl:leading-snug">{nameOf(item)}</p>
+                      {side && <p className="mt-0.5 font-cond text-sm font-semibold uppercase tracking-[0.14em] text-gold rtl:tracking-normal">{t.menu.withSide(t.menu.sides[side])}</p>}
                       <p className="mt-1 font-cond text-sm font-medium tracking-wide text-ivory/60">
                         {item.kcal} {t.kcal} · <span dir="ltr" className="text-protein">P {item.p}</span> · <span dir="ltr" className="text-carb">C {item.c}</span> · <span dir="ltr" className="text-fat">F {item.f}</span>
                       </p>
                     </div>
                     <div className="flex h-11 shrink-0 items-center rounded-full border border-ivory/15">
-                      <button type="button" className="grid h-11 w-10 place-items-center text-gold" onClick={() => setQty(item.id, qty - 1)} aria-label={t.menu.less(nameOf(item))}>
+                      <button type="button" className="grid h-11 w-10 place-items-center text-gold" onClick={() => setQty(key, qty - 1)} aria-label={t.menu.less(nameOf(item))}>
                         <Minus className="h-3.5 w-3.5" />
                       </button>
                       <span className="w-5 text-center font-cond text-base font-bold tabular-nums">{qty}</span>
-                      <button type="button" className="grid h-11 w-10 place-items-center text-gold" onClick={() => setQty(item.id, qty + 1)} aria-label={t.menu.more(nameOf(item))}>
+                      <button type="button" className="grid h-11 w-10 place-items-center text-gold" onClick={() => setQty(key, qty + 1)} aria-label={t.menu.more(nameOf(item))}>
                         <Plus className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -231,3 +232,55 @@ export function CartDrawer() {
   );
 }
 
+
+/** Pops up when a meal that comes with rice or potato is added: the customer picks one. */
+export function SidePicker() {
+  const { picking, setPicking, add } = useCart();
+  const { t, name } = useLang();
+  const first = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!picking) return;
+    const before = document.activeElement as HTMLElement | null;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPicking(null);
+    window.addEventListener("keydown", onKey);
+    first.current?.focus();
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      before?.focus?.();
+    };
+  }, [picking, setPicking]);
+
+  if (!picking) return null;
+  return (
+    <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center">
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setPicking(null)} />
+      <div role="dialog" aria-modal="true" aria-labelledby="side-title" className="sheet-in relative w-full max-w-md rounded-t-[28px] bg-ink-2 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 shadow-[0_0_80px_10px_rgba(0,0,0,0.9)] sm:rounded-[28px]">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="font-cond text-[13px] font-semibold uppercase tracking-[0.3em] text-gold rtl:text-base rtl:tracking-normal">{t.menu.pickSide}</p>
+            <h2 id="side-title" className="mt-1 font-sans text-xl font-bold leading-tight rtl:leading-snug">{name(picking)}</h2>
+            <p className="mt-1 text-sm text-ivory/60 rtl:text-base">{t.menu.pickSideHint}</p>
+          </div>
+          <button type="button" onClick={() => setPicking(null)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ivory/70 hover:bg-ivory/10 hover:text-ivory" aria-label={t.cart.close}>
+            <Close />
+          </button>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          {SIDES.map((s, i) => (
+            <button
+              key={s}
+              ref={i === 0 ? first : undefined}
+              type="button"
+              onClick={() => add(picking.id, s)}
+              className="flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-[22px] bg-ink text-ivory shadow-[inset_0_0_0_1px_rgba(221,182,94,0.45)] transition-colors hover:bg-gold hover:text-ink"
+            >
+              <span className="text-3xl" aria-hidden="true">{s === "rice" ? "🍚" : "🥔"}</span>
+              <span className="font-cond text-lg font-bold uppercase tracking-[0.16em] rtl:tracking-normal">{t.menu.sides[s]}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
