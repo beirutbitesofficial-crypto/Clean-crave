@@ -5,7 +5,7 @@ import { useCart } from "@/lib/cart";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { useLang } from "@/lib/i18n";
 import { useContent } from "@/lib/content";
-import { type Category, type GoalId, goals, type Item, money } from "@/lib/menu";
+import { type Category, type GoalId, goals, type Item, priceOf } from "@/lib/menu";
 import { Minus, Plus } from "./Icons";
 import LangToggle from "./LangToggle";
 import MacroRing from "./MacroRing";
@@ -87,7 +87,7 @@ function MealCard({ item, tag = true }: { item: Item; tag?: boolean }) {
         <div className="min-w-0 flex-1 pt-0.5">
           <div className="flex items-start justify-between gap-3">
             <h4 className="font-sans text-[17px] font-bold leading-[1.22] sm:text-[19px] rtl:leading-[1.45]">{name(item)}</h4>
-            <p className="shrink-0 font-display text-[23px] leading-none text-gold sm:text-[26px]">{money(item.price)}</p>
+            <p className="shrink-0 font-display text-[23px] leading-none text-gold sm:text-[26px]" dir="ltr">{priceOf(item)}</p>
           </div>
           <p className="mt-1.5 font-cond text-[15.5px] font-medium leading-[1.32] text-ivory/65 sm:text-base rtl:mt-1 rtl:leading-[1.6]">{desc(item)}</p>
           {((tag && item.best) || item.side) && (

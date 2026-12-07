@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { checkCode, recordOrder } from "@/app/actions";
 import { useLang } from "./i18n";
 import { useContent } from "./content";
-import { type Item, money, SIDES, type Side } from "./menu";
+import { type Item, money, priceOf, SIDES, type Side } from "./menu";
 
 /** `side` is set on meals where the customer picked rice or potato; each pick is its own line. */
 export type Line = { id: string; qty: number; side?: Side };
@@ -138,7 +138,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const message = [
       t.wa.intro,
       "",
-      ...lines.map(({ item, qty, side }) => `• ${qty} × ${item.name}${side ? ` (${side === "rice" ? "Rice" : "Potato"})` : ""} — ${money(item.price * qty)}`),
+      ...lines.map(({ item, qty, side }) => `• ${qty} × ${item.name}${side ? ` (${side === "rice" ? "Rice" : "Potato"})` : ""} — ${priceOf(item, qty)}`),
       "",
       `${t.wa.total}: ${money(totals.price)}`,
       `${t.wa.macros}: ${totals.kcal} kcal · P ${totals.p} g · C ${totals.c} g · F ${totals.f} g`,

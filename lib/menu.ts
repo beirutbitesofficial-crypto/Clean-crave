@@ -29,6 +29,8 @@ export type Item = {
   best?: boolean;
   /** The customer picks rice or potato when adding it. */
   side?: boolean;
+  /** Shown instead of the dollar price, in Lebanese pounds. Totals still add the dollar price. */
+  lbp?: number;
 };
 
 /** The two sides a customer can pick on a meal marked `side`. */
@@ -46,7 +48,7 @@ export type Category = {
 };
 
 /** Raise this when the menu below is replaced, so the live site switches to it (partners and contact details are kept). */
-export const MENU_VERSION = 3;
+export const MENU_VERSION = 4;
 
 export const menu: Category[] = [
   {
@@ -363,6 +365,7 @@ export const menu: Category[] = [
         name: "Creamy Buffalo Dip",
         desc: "Strained 0% Greek yogurt, cayenne hot sauce, garlic, smoked paprika, vinegar, and onion. Macros per 50\u00a0g.",
         price: 1.7,
+        lbp: 150000,
         kcal: 30,
         p: 4,
         c: 2,
@@ -374,6 +377,7 @@ export const menu: Category[] = [
         name: "Smoky BBQ Dip",
         desc: "Strained 0% Greek yogurt, tomato paste, apple cider vinegar, Worcestershire sauce, smoked paprika, garlic, onion, and honey. Macros per 50\u00a0g.",
         price: 1.7,
+        lbp: 150000,
         kcal: 40,
         p: 4,
         c: 5,
@@ -385,6 +389,7 @@ export const menu: Category[] = [
         name: "Garlic Yogurt Dip",
         desc: "Strained 0% Greek yogurt, lemon juice, garlic, and dried mint. Macros per 50\u00a0g.",
         price: 1.7,
+        lbp: 150000,
         kcal: 31,
         p: 5,
         c: 3,
@@ -393,6 +398,9 @@ export const menu: Category[] = [
     ],
   },
 ];
+
+/** What a meal costs, as shown: "$7.50", or "150,000 LL" for a meal priced in Lebanese pounds. */
+export const priceOf = (item: Item, qty = 1) => (item.lbp ? `${(item.lbp * qty).toLocaleString("en-US")} LL` : money(item.price * qty));
 
 /** $7 · $7.50 · $28 */
 export const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;

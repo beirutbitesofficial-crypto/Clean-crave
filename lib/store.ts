@@ -47,7 +47,13 @@ export async function getContent(): Promise<Content> {
     const clean = sanitize(parsed);
     if (!clean.ok) return defaults();
     // A newer menu shipped in lib/menu.ts replaces the saved one; partners and contact details stay.
-    if ((Number(parsed?.menuVersion) || 1) < MENU_VERSION) clean.content.menu = defaultMenu;
+    const version = Number(parsed?.menuVersion) || 1;
+    if (version < 3) clean.content.menu = defaultMenu;
+    else if (version < MENU_VERSION) {
+      // Version 4 only added Lebanese-pound prices: give them to the meals that have one, keep every other edit.
+      const lbp = new Map(defaultMenu.flatMap((c) => c.items).filter((i) => i.lbp).map((i) => [i.id, i.lbp]));
+      for (const c of clean.content.menu) for (const i of c.items) if (!i.lbp && lbp.has(i.id)) i.lbp = lbp.get(i.id);
+    }
     return clean.content;
   } catch {
     return defaults();
@@ -199,6 +205,8 @@ export function sanitize(input: unknown): { ok: true; content: Content } | { ok:
       if (i.soldOut) item.soldOut = true;
       if (i.best) item.best = true;
       if (i.side) item.side = true;
+      const lbp = Math.round(num(i.lbp, 100_000_000));
+      if (lbp > 0) item.lbp = lbp;
       items.push(item);
     }
     menu.push({

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
-import { money, SIDES } from "@/lib/menu";
+import { money, priceOf, SIDES } from "@/lib/menu";
 import { useContent } from "@/lib/content";
 
 import { Close, Minus, Plus, WhatsAppIcon } from "./Icons";
@@ -141,7 +141,7 @@ export function CartDrawer() {
                         <Plus className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <p className="w-14 shrink-0 text-end font-display text-lg leading-none text-gold">{money(item.price * qty)}</p>
+                    <p className={`shrink-0 text-end font-display leading-none text-gold ${item.lbp ? "w-20 text-[15px]" : "w-14 text-lg"}`} dir="ltr">{priceOf(item, qty)}</p>
                   </li>
                 ))}
               </ul>

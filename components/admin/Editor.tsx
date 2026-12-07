@@ -5,7 +5,7 @@ import { logout, save, stats as loadStats } from "@/app/admin/actions";
 import type { Content, PromoCode } from "@/lib/content";
 import type { CodeStats } from "@/lib/store";
 import QrPoster from "./QrPoster";
-import { type Category, type Item, money } from "@/lib/menu";
+import { type Category, type Item, priceOf } from "@/lib/menu";
 
 const field = "min-h-12 w-full rounded-xl border border-ivory/15 bg-ink px-3.5 text-base text-ivory placeholder:text-ivory/30 focus:border-gold/70 focus:outline-none";
 const area = `${field} py-3 leading-relaxed`;
@@ -104,6 +104,9 @@ function MealEditor({
           <Num value={item.f} onChange={(f) => set({ f })} />
         </Field>
       </div>
+      <Field label="Price in Lebanese pounds (LL) — optional. When set, the menu shows this instead of the $ price; totals still use the $ price.">
+        <Num value={item.lbp ?? 0} onChange={(lbp) => set({ lbp: lbp > 0 ? lbp : undefined })} />
+      </Field>
       <label className="flex min-h-12 items-center gap-3 rounded-xl border border-ivory/15 px-3.5">
         <input type="checkbox" className="h-5 w-5 accent-[#ddb65e]" checked={Boolean(item.soldOut)} onChange={(e) => set({ soldOut: e.target.checked || undefined })} />
         <span className="text-[15px] text-ivory/90">Sold out — stays on the menu, can’t be ordered</span>
@@ -298,7 +301,7 @@ export default function Editor({ initial, canSave }: { initial: Content; canSave
                           </span>
                           {item.best && <span className="rounded-full border border-gold/40 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gold">Best</span>}
                           {item.soldOut && <span className="rounded-full border border-[#ff9d8a]/40 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#ff9d8a]">Sold out</span>}
-                          <span className="font-cond text-lg font-semibold text-gold">{money(item.price)}</span>
+                          <span className="font-cond text-lg font-semibold text-gold">{priceOf(item)}</span>
                           <span aria-hidden="true" className={`text-ivory/50 transition-transform ${open ? "rotate-180" : ""}`}>
                             ▾
                           </span>
