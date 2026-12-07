@@ -136,18 +136,24 @@ function CategoryBlock({ cat, items, index, of }: { cat: Category; items: Item[]
   const lo = Math.min(...kcals);
   const hi = Math.max(...kcals);
   const top = Math.max(...items.map((i) => i.p));
-  const { t, title, script } = useLang();
+  const { t, title, script, lang } = useLang();
+  // Long words (HOMEMADE, BREAKFAST…) get a smaller size so the widest word still fits the screen.
+  const longest = Math.max(...title(cat).split(" ").map((w) => w.length));
+  const fit = lang === "ar" ? 1 : Math.min(1, 9 / Math.max(longest, 1));
 
   return (
     <section id={`cat-${cat.id}`} data-cat={cat.id} className="scroll-mt-20 pt-16 md:pt-24" aria-labelledby={`cat-${cat.id}-title`}>
-      <div className="grid gap-7 xl:grid-cols-[330px_minmax(0,1fr)] xl:gap-14">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-7 xl:grid-cols-[330px_minmax(0,1fr)] xl:gap-14">
         <header className="cat-head xl:sticky xl:top-28 xl:self-start">
           <p className="cat-meta flex items-center gap-3 font-cond text-[13px] font-semibold uppercase tracking-[0.4em] text-gold/80">
             {String(index + 1).padStart(2, "0")}
             <span className="cat-line h-px w-10 origin-left bg-gold/60 rtl:origin-right" />
             {String(of).padStart(2, "0")}
           </p>
-          <h3 id={`cat-${cat.id}-title`} className="mt-2 font-display text-[19vw] uppercase leading-[0.92] tracking-[0.01em] sm:text-[112px] xl:text-[78px] rtl:mt-0 rtl:text-[17vw] rtl:leading-[1.4] rtl:sm:text-[96px] rtl:xl:text-[70px]">
+          <h3
+            id={`cat-${cat.id}-title`}
+            style={{ "--fit": fit } as React.CSSProperties}
+            className="mt-2 font-display text-[calc(19vw*var(--fit))] uppercase leading-[0.92] tracking-[0.01em] sm:text-[calc(112px*var(--fit))] xl:text-[calc(78px*var(--fit))] rtl:mt-0 rtl:text-[17vw] rtl:leading-[1.4] rtl:sm:text-[96px] rtl:xl:text-[70px]">
             <span className="sr-only">{title(cat)}</span>
             <span aria-hidden="true">
               <SplitChars text={title(cat)} className="cat-title" charClass="gold-text" />

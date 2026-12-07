@@ -12,12 +12,31 @@ const MASK_AR = "pb-[0.5em] -mb-[0.5em] pt-[0.4em] -mt-[0.4em] px-[0.08em] -mx-[
 
 export function SplitChars({ text, className = "", charClass = "" }: { text: string; className?: string; charClass?: string }) {
   const arabic = ARABIC.test(text);
-  const parts = arabic ? text.split(" ") : Array.from(text);
+  if (arabic) {
+    return (
+      <span className={`inline-flex flex-wrap gap-[0.26em] ${className}`}>
+        {text.split(" ").map((w, i) => (
+          <span key={i} className={`inline-block overflow-hidden ${MASK_AR}`}>
+            <span className={`char inline-block will-change-transform ${charClass}`}>{w}</span>
+          </span>
+        ))}
+      </span>
+    );
+  }
+  // Letters animate one by one, but each word stays whole so a long title wraps between words instead of running off the screen.
+  const words = text.split(" ");
   return (
-    <span className={`inline-flex ${arabic ? "gap-[0.26em]" : ""} ${className}`}>
-      {parts.map((c, i) => (
-        <span key={i} className={`inline-block overflow-hidden ${arabic ? MASK_AR : MASK}`}>
-          <span className={`char inline-block will-change-transform ${charClass}`}>{c === " " ? " " : c}</span>
+    <span className={className}>
+      {words.map((w, wi) => (
+        <span key={wi}>
+          <span className="inline-flex">
+            {Array.from(w).map((c, i) => (
+              <span key={i} className={`inline-block overflow-hidden ${MASK}`}>
+                <span className={`char inline-block will-change-transform ${charClass}`}>{c}</span>
+              </span>
+            ))}
+          </span>
+          {wi < words.length - 1 ? " " : null}
         </span>
       ))}
     </span>

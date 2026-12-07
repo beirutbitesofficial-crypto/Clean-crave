@@ -359,9 +359,9 @@ export const menu: Category[] = [
     items: [
       {
         id: "creamy-buffalo-dip",
-        ar: { name: "صلصة بافلو كريمية", desc: "لبن يوناني مصفّى خالي الدسم، صلصة فلفل حار، ثوم، بابريكا مدخنة، خل، وبصل. القيم لكل 50 غ." },
+        ar: { name: "صلصة بافلو كريمية", desc: "لبن يوناني مصفّى خالي الدسم، صلصة فلفل حار، ثوم، بابريكا مدخنة، خل، وبصل. القيم لكل 50\u00a0غ." },
         name: "Creamy Buffalo Dip",
-        desc: "Strained 0% Greek yogurt, cayenne hot sauce, garlic, smoked paprika, vinegar, and onion. Macros per 50 g.",
+        desc: "Strained 0% Greek yogurt, cayenne hot sauce, garlic, smoked paprika, vinegar, and onion. Macros per 50\u00a0g.",
         price: 1.7,
         kcal: 30,
         p: 4,
@@ -370,9 +370,9 @@ export const menu: Category[] = [
       },
       {
         id: "smoky-bbq-dip",
-        ar: { name: "صلصة باربكيو مدخنة", desc: "لبن يوناني مصفّى خالي الدسم، معجون بندورة، خل تفاح، صلصة ورشستر، بابريكا مدخنة، ثوم، بصل، وعسل. القيم لكل 50 غ." },
+        ar: { name: "صلصة باربكيو مدخنة", desc: "لبن يوناني مصفّى خالي الدسم، معجون بندورة، خل تفاح، صلصة ورشستر، بابريكا مدخنة، ثوم، بصل، وعسل. القيم لكل 50\u00a0غ." },
         name: "Smoky BBQ Dip",
-        desc: "Strained 0% Greek yogurt, tomato paste, apple cider vinegar, Worcestershire sauce, smoked paprika, garlic, onion, and honey. Macros per 50 g.",
+        desc: "Strained 0% Greek yogurt, tomato paste, apple cider vinegar, Worcestershire sauce, smoked paprika, garlic, onion, and honey. Macros per 50\u00a0g.",
         price: 1.7,
         kcal: 40,
         p: 4,
@@ -381,9 +381,9 @@ export const menu: Category[] = [
       },
       {
         id: "garlic-yogurt-dip",
-        ar: { name: "صلصة اللبن والثوم", desc: "لبن يوناني مصفّى خالي الدسم، عصير الليمون، ثوم، ونعناع مجفف. القيم لكل 50 غ." },
+        ar: { name: "صلصة اللبن والثوم", desc: "لبن يوناني مصفّى خالي الدسم، عصير الليمون، ثوم، ونعناع مجفف. القيم لكل 50\u00a0غ." },
         name: "Garlic Yogurt Dip",
-        desc: "Strained 0% Greek yogurt, lemon juice, garlic, and dried mint. Macros per 50 g.",
+        desc: "Strained 0% Greek yogurt, lemon juice, garlic, and dried mint. Macros per 50\u00a0g.",
         price: 1.7,
         kcal: 31,
         p: 5,
