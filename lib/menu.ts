@@ -48,7 +48,7 @@ export type Category = {
 };
 
 /** Raise this when the menu below is replaced, so the live site switches to it (partners and contact details are kept). */
-export const MENU_VERSION = 4;
+export const MENU_VERSION = 5;
 
 export const menu: Category[] = [
   {
@@ -167,8 +167,7 @@ export const menu: Category[] = [
         p: 53,
         c: 47,
         f: 12,
-        side: true,
-      },
+              },
       {
         id: "chicken-pesto-pasta",
         ar: { name: "باستا الدجاج بالبيستو", desc: "صدر دجاج، باستا، صلصة بيستو، حليب خالي الدسم، ولمسة من الزبدة." },
@@ -202,8 +201,7 @@ export const menu: Category[] = [
         p: 38,
         c: 40,
         f: 7,
-        side: true,
-      },
+              },
       {
         id: "chicken-tomato-pasta",
         ar: { name: "باستا الدجاج وصلصة البندورة", desc: "صدر دجاج، باستا، صلصة بندورة، بصل، ثوم، وزيت زيتون." },
@@ -225,8 +223,7 @@ export const menu: Category[] = [
         p: 50,
         c: 45,
         f: 14,
-        side: true,
-      },
+              },
       {
         id: "chicken-buffalo-wrap",
         ar: { name: "لفافة الدجاج بصلصة البافلو", desc: "خبز تورتيلا بالقمح الكامل، صدر دجاج، صلصة بافلو كريمية، خس، وبندورة." },
@@ -393,6 +390,58 @@ export const menu: Category[] = [
         kcal: 31,
         p: 5,
         c: 3,
+        f: 0,
+      },
+    ],
+  },
+  {
+    id: "extras",
+    ar: { title: "إضافات", script: "لمسة حلوة" },
+    title: "Extras",
+    script: "a little extra",
+    items: [
+      {
+        id: "honey",
+        ar: { name: "عسل", desc: "20 غ عسل على الجنب." },
+        name: "Honey",
+        desc: "20\u00a0g of honey on the side.",
+        price: 1.12,
+        lbp: 100000,
+        kcal: 108,
+        p: 4,
+        c: 20,
+        f: 1,
+      },
+    ],
+  },
+  {
+    id: "soft-drinks",
+    ar: { title: "مشروبات غازية", script: "صفر سعرات" },
+    title: "Soft Drinks",
+    script: "zero calories",
+    items: [
+      {
+        id: "pepsi-diet",
+        ar: { name: "بيبسي دايت", desc: "مشروب غازي بدون سعرات." },
+        name: "Pepsi Diet",
+        desc: "Zero-calorie soft drink.",
+        price: 1.34,
+        lbp: 120000,
+        kcal: 0,
+        p: 0,
+        c: 0,
+        f: 0,
+      },
+      {
+        id: "7up-diet",
+        ar: { name: "سفن أب دايت", desc: "مشروب غازي بدون سعرات." },
+        name: "7UP Diet",
+        desc: "Zero-calorie soft drink.",
+        price: 1.34,
+        lbp: 120000,
+        kcal: 0,
+        p: 0,
+        c: 0,
         f: 0,
       },
     ],

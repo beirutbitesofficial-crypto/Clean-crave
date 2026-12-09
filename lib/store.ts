@@ -50,9 +50,19 @@ export async function getContent(): Promise<Content> {
     const version = Number(parsed?.menuVersion) || 1;
     if (version < 3) clean.content.menu = defaultMenu;
     else if (version < MENU_VERSION) {
-      // Version 4 only added Lebanese-pound prices: give them to the meals that have one, keep every other edit.
-      const lbp = new Map(defaultMenu.flatMap((c) => c.items).filter((i) => i.lbp).map((i) => [i.id, i.lbp]));
-      for (const c of clean.content.menu) for (const i of c.items) if (!i.lbp && lbp.has(i.id)) i.lbp = lbp.get(i.id);
+      const menu = clean.content.menu;
+      const items = () => menu.flatMap((c) => c.items);
+      if (version < 4) {
+        // Version 4 added Lebanese-pound prices: give them to the meals that have one, keep every other edit.
+        const lbp = new Map(defaultMenu.flatMap((c) => c.items).filter((i) => i.lbp).map((i) => [i.id, i.lbp]));
+        for (const i of items()) if (!i.lbp && lbp.has(i.id)) i.lbp = lbp.get(i.id);
+      }
+      if (version < 5) {
+        // Version 5: the rice meals no longer offer potato instead, and Extras and Soft Drinks join the menu.
+        const noSide = new Set(["lebanese-chicken-rice", "tuna-rice-salad", "chicken-broccoli-rice"]);
+        for (const i of items()) if (noSide.has(i.id)) delete i.side;
+        for (const c of defaultMenu) if ((c.id === "extras" || c.id === "soft-drinks") && !menu.some((m) => m.id === c.id)) menu.push(c);
+      }
     }
     return clean.content;
   } catch {

@@ -161,7 +161,8 @@ function CategoryBlock({ cat, items, index, of }: { cat: Category; items: Item[]
           </h3>
           <p className="cat-meta mt-1 font-serif text-2xl italic text-ivory/75 md:text-[28px] rtl:mt-0">{script(cat)}</p>
           <p className="cat-meta mt-3 font-cond text-[13px] font-semibold uppercase tracking-[0.2em] text-ivory/55 rtl:text-[15px]">
-            {t.meals(items.length)} · {t.menu.range(lo, hi)} · {t.menu.upTo(top)}
+            {/* Dips, extras and drinks are counted as items, without the meal facts. */}
+            {items.every((i) => i.kcal < 150) ? t.items(items.length) : `${t.meals(items.length)} · ${t.menu.range(lo, hi)} · ${t.menu.upTo(top)}`}
           </p>
         </header>
 
